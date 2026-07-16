@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import MemoryToolbar from "@/components/memory/list/MemoryToolbar";
-import MemoryList from "@/components/memory/MemoryList";
+import MemoryList from "@/components/memory/list/MemoryList";
 import { useSearch } from "@/hooks/useSearch";
 
 import AppLayout from "@/components/layout/AppLayout";

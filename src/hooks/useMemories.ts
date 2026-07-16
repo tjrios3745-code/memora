@@ -2,27 +2,19 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { getMemories } from "@/services/memoryService";
 import { useAuth } from "@/hooks/useAuth";
+import { getMemories } from "@/services/memoryService";
 
-export type Memory = {
-  id: string;
-  user_id: string;
-  entity_id: string;
-  title: string;
-  summary: string;
-  content: string;
-  created_at: string;
-  updated_at: string;
-};
+import type { Memory } from "@/types/memory";
 
 export function useMemories() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
 
   const [memories, setMemories] = useState<Memory[]>([]);
   const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
 
-  const loadMemories = useCallback(async () => {
+  const reload = useCallback(async (): Promise<void> => {
     if (!user) {
       setMemories([]);
       setLoading(false);
@@ -31,31 +23,37 @@ export function useMemories() {
 
     try {
       setLoading(true);
+      setErrorMessage("");
 
-      const { data, error } = await getMemories(user.id);
+      const data = await getMemories(user.id);
 
-      if (error) {
-        console.error("Erro ao carregar memórias:", error);
-        setMemories([]);
-        return;
-      }
-
-      setMemories(data ?? []);
+      setMemories(data);
     } catch (error) {
-      console.error("Erro inesperado:", error);
+      console.error("Erro ao carregar memórias:", error);
+
       setMemories([]);
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível carregar as memórias."
+      );
     } finally {
       setLoading(false);
     }
   }, [user]);
 
   useEffect(() => {
-    loadMemories();
-  }, [loadMemories]);
+    if (authLoading) {
+      return;
+    }
+
+    void reload();
+  }, [authLoading, reload]);
 
   return {
     memories,
-    loading,
-    reload: loadMemories,
+    loading: authLoading || loading,
+    errorMessage,
+    reload,
   };
 }
