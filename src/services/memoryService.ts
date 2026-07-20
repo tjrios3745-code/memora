@@ -126,11 +126,18 @@ export async function getMemory(
 
 export async function createMemory(
   memory: Partial<Memory>
-) {
-
-  return await supabase
+): Promise<Memory> {
+  const { data, error } = await supabase
     .from("memories")
-    .insert(memory);
+    .insert(memory)
+    .select("*")
+    .single();
+
+  if (error) {
+    throw error;
+  }
+
+  return data as Memory;
 }
 
 /*

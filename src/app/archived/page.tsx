@@ -1,3 +1,5 @@
-export default function Page() {
-  return <h1>Em construção</h1>;
+import MemoryListPage from "@/components/memory/MemoryListPage";
+
+export default function ArchivedPage() {
+  return <MemoryListPage type="archived" />;
 }

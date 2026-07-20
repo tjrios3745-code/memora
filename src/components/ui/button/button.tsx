@@ -1,42 +1,84 @@
 "use client";
 
-import { ButtonHTMLAttributes } from "react";
-import clsx from "clsx";
+import type {
+  ButtonHTMLAttributes,
+  ReactNode,
+} from "react";
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "secondary" | "outline" | "danger";
-};
+type ButtonVariant =
+  | "primary"
+  | "secondary"
+  | "outline"
+  | "danger"
+  | "ghost";
+
+type ButtonProps =
+  ButtonHTMLAttributes<HTMLButtonElement> & {
+    children?: ReactNode;
+    variant?: ButtonVariant;
+  };
 
 export default function Button({
-  variant = "primary",
-  className,
   children,
+  variant = "primary",
+  className = "",
+  disabled,
   ...props
 }: ButtonProps) {
-  const variants = {
-    primary:
-      "bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-900/20",
-
-    secondary:
-      "bg-zinc-800 hover:bg-zinc-700 text-white",
-
-    outline:
-      "border border-zinc-700 hover:border-zinc-600 hover:bg-zinc-900 text-zinc-200",
-
-    danger:
-      "bg-red-600 hover:bg-red-500 text-white",
-  };
+  const variantClass =
+    getVariantClass(variant);
 
   return (
     <button
       {...props}
-      className={clsx(
-        "rounded-xl px-5 py-3 font-medium transition-all duration-200 active:scale-95",
-        variants[variant],
-        className
-      )}
+      disabled={disabled}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${variantClass} ${className}`}
     >
       {children}
     </button>
   );
+}
+
+function getVariantClass(
+  variant: ButtonVariant
+): string {
+  if (variant === "secondary") {
+    return [
+      "border",
+      "hover:brightness-95",
+    ].join(" ");
+  }
+
+  if (variant === "outline") {
+    return [
+      "border",
+      "bg-transparent",
+      "hover:bg-black/5",
+      "dark:hover:bg-white/5",
+    ].join(" ");
+  }
+
+  if (variant === "danger") {
+    return [
+      "border border-red-500/30",
+      "bg-red-500/10",
+      "text-red-600",
+      "hover:bg-red-500/20",
+      "dark:text-red-300",
+    ].join(" ");
+  }
+
+  if (variant === "ghost") {
+    return [
+      "bg-transparent",
+      "hover:bg-black/5",
+      "dark:hover:bg-white/5",
+    ].join(" ");
+  }
+
+  return [
+    "bg-[var(--primary)]",
+    "text-white",
+    "hover:bg-[var(--primary-hover)]",
+  ].join(" ");
 }

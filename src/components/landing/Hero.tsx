@@ -1,16 +1,21 @@
 "use client";
 
+import Link from "next/link";
+
 import {
+  ArrowRight,
   Brain,
-  CalendarDays,
+  CheckCircle2,
   FileText,
   ImageIcon,
-  Search,
+  Link2,
+  Mic,
+  Play,
   ShieldCheck,
   Sparkles,
-  Star,
 } from "lucide-react";
 
+import DashboardPreview from "@/components/landing/DashboardPreview";
 import type { AuthMode } from "@/components/landing/AuthPanel";
 
 type HeroProps = {
@@ -21,212 +26,158 @@ export default function Hero({
   onOpenAuth,
 }: HeroProps) {
   return (
-    <section className="relative overflow-hidden">
+    <section className="relative overflow-hidden bg-slate-950 text-white">
+      <div className="pointer-events-none absolute -left-44 top-10 h-[520px] w-[520px] rounded-full bg-blue-600/20 blur-[150px]" />
 
-      <div className="absolute left-1/2 top-24 h-[500px] w-[500px] -translate-x-1/2 rounded-full bg-blue-600/10 blur-[120px]" />
+      <div className="pointer-events-none absolute -right-52 top-0 h-[650px] w-[650px] rounded-full bg-indigo-500/15 blur-[170px]" />
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-20 px-6 py-24 lg:grid-cols-2 lg:px-8">
+      <div className="pointer-events-none absolute bottom-[-200px] left-1/3 h-[450px] w-[450px] rounded-full bg-cyan-500/10 blur-[150px]" />
 
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(51,65,85,0.18)_1px,transparent_1px),linear-gradient(to_bottom,rgba(51,65,85,0.18)_1px,transparent_1px)] bg-[size:52px_52px]" />
+
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-slate-900/80 to-transparent" />
+
+      <div className="relative mx-auto grid min-h-[calc(100vh-76px)] max-w-7xl items-center gap-16 px-6 py-20 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
         <div>
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-500/20 bg-blue-500/10 px-4 py-2 text-sm text-blue-300">
+          <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/20 bg-blue-500/10 px-4 py-2 text-sm font-semibold text-blue-300 backdrop-blur-xl">
             <Sparkles size={16} />
             Memora AI Beta
           </div>
 
-          <h1 className="text-5xl font-bold leading-tight tracking-tight text-white lg:text-7xl">
+          <h1 className="mt-8 max-w-2xl text-5xl font-bold leading-[1.05] tracking-tight text-white lg:text-7xl">
             Nunca mais esqueça
-            <br />
-
-            <span className="text-blue-500">
-              uma ideia importante.
+            <span className="mt-3 block bg-gradient-to-r from-blue-400 via-cyan-300 to-indigo-400 bg-clip-text text-transparent">
+              uma informação importante.
             </span>
           </h1>
 
-          <p className="mt-8 max-w-xl text-lg leading-8 text-zinc-400">
-            O Memora é sua segunda memória. Guarde documentos,
-            tarefas, imagens, links e converse com uma Inteligência
-            Artificial que conhece suas informações.
+          <p className="mt-8 max-w-xl text-lg leading-8 text-slate-400">
+            Guarde documentos, imagens, áudios, links e anotações. Depois,
+            pergunte naturalmente. O Memora encontra tudo em segundos usando
+            Inteligência Artificial.
           </p>
 
           <div className="mt-10 flex flex-col gap-4 sm:flex-row">
             <button
               type="button"
               onClick={() => onOpenAuth("register")}
-              className="rounded-xl bg-blue-600 px-7 py-4 text-lg font-semibold text-white transition hover:bg-blue-500"
+              className="group inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 py-4 text-base font-semibold transition hover:-translate-y-0.5 hover:bg-blue-500"
             >
-              Começar gratuitamente
+              Criar meu Memora
+
+              <ArrowRight
+                size={18}
+                className="transition group-hover:translate-x-1"
+              />
             </button>
 
-            <button
-              type="button"
-              onClick={() => onOpenAuth("login")}
-              className="rounded-xl border border-zinc-700 px-7 py-4 text-lg font-semibold text-zinc-300 transition hover:border-zinc-600 hover:bg-zinc-900 hover:text-white"
+            <Link
+              href="/demo"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/60 px-7 py-4 text-base font-semibold text-slate-200 transition hover:-translate-y-0.5 hover:border-blue-400/40 hover:bg-slate-800 hover:text-white"
             >
-              Entrar
-            </button>
+              <Play size={18} />
+              Ver demonstração
+            </Link>
           </div>
 
-          <div className="mt-10 flex flex-wrap gap-8 text-sm text-zinc-500">
-            <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onOpenAuth("login")}
+            className="mt-5 cursor-pointer text-left text-sm font-medium text-slate-400 transition hover:text-blue-300"
+          >
+            Já possui uma conta?
+            <span className="ml-1 font-semibold text-blue-400">
+              Entrar
+            </span>
+          </button>
+
+          <div className="mt-10 flex flex-wrap gap-x-8 gap-y-4 text-sm text-slate-400">
+            <span className="flex items-center gap-2">
               <ShieldCheck
-                size={18}
-                className="text-green-500"
+                size={17}
+                className="text-emerald-400"
               />
-
               Dados protegidos
-            </div>
+            </span>
 
-            <div className="flex items-center gap-2">
-              <Brain
-                size={18}
-                className="text-blue-500"
+            <span className="flex items-center gap-2">
+              <CheckCircle2
+                size={17}
+                className="text-blue-400"
               />
+              Cadastro gratuito
+            </span>
 
-              Inteligência artificial integrada
-            </div>
+            <span className="flex items-center gap-2">
+              <Brain
+                size={17}
+                className="text-indigo-400"
+              />
+              IA integrada
+            </span>
+          </div>
+
+          <div className="mt-10 grid max-w-xl gap-3 sm:grid-cols-2">
+            <FeatureItem
+              icon={<FileText size={17} />}
+              label="Documentos e PDFs"
+            />
+
+            <FeatureItem
+              icon={<ImageIcon size={17} />}
+              label="Imagens"
+            />
+
+            <FeatureItem
+              icon={<Mic size={17} />}
+              label="Áudios"
+            />
+
+            <FeatureItem
+              icon={<Link2 size={17} />}
+              label="Links e anotações"
+            />
           </div>
         </div>
 
         <div className="relative">
-          <div className="absolute inset-10 rounded-full bg-blue-600/20 blur-[120px]" />
+          <div className="absolute -inset-10 rounded-[40px] bg-gradient-to-r from-blue-600/20 via-cyan-500/10 to-indigo-500/20 blur-3xl" />
 
-          <div className="relative overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900 shadow-2xl shadow-blue-950/30">
-
-            <div className="flex items-center justify-between border-b border-zinc-800 px-5 py-4">
-              <div className="flex gap-2">
-                <div className="h-3 w-3 rounded-full bg-red-500" />
-                <div className="h-3 w-3 rounded-full bg-yellow-500" />
-                <div className="h-3 w-3 rounded-full bg-green-500" />
-              </div>
-
-              <span className="text-xs text-zinc-500">
-                app.memora.ai
-              </span>
-            </div>
-
-            <div className="grid min-h-[470px] grid-cols-[150px_1fr] sm:grid-cols-[170px_1fr]">
-
-              <aside className="border-r border-zinc-800 bg-zinc-950/40 p-4 sm:p-5">
-                <div className="mb-8 flex items-center gap-2">
-                  <Brain
-                    size={20}
-                    className="text-blue-500"
-                  />
-
-                  <span className="font-bold text-white">
-                    Memora
-                  </span>
-                </div>
-
-                <div className="space-y-2 text-xs text-zinc-500 sm:text-sm">
-                  <div className="rounded-lg bg-blue-600 px-3 py-2 text-white">
-                    Dashboard
-                  </div>
-
-                  <div className="px-3 py-2">
-                    Memórias
-                  </div>
-
-                  <div className="px-3 py-2">
-                    Favoritas
-                  </div>
-
-                  <div className="px-3 py-2">
-                    Recentes
-                  </div>
-
-                  <div className="px-3 py-2">
-                    Arquivadas
-                  </div>
-                </div>
-              </aside>
-
-              <div className="p-4 sm:p-6">
-                <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <h3 className="text-lg font-bold text-white sm:text-xl">
-                      Minhas memórias
-                    </h3>
-
-                    <p className="mt-1 text-xs text-zinc-500 sm:text-sm">
-                      Tudo o que importa, em um só lugar.
-                    </p>
-                  </div>
-
-                  <div className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-medium text-white">
-                    + Nova
-                  </div>
-                </div>
-
-                <div className="mt-5 flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-zinc-500">
-                  <Search size={18} />
-                  Pesquisar memórias...
-                </div>
-
-                <div className="mt-6 space-y-3">
-                  <PreviewCard
-                    icon={<CalendarDays size={18} />}
-                    title="Capacitação ENEM"
-                    text="Dia 22 de agosto às 08:00"
-                  />
-
-                  <PreviewCard
-                    icon={<FileText size={18} />}
-                    title="Contrato Starlink"
-                    text="Documento PDF"
-                  />
-
-                  <PreviewCard
-                    icon={<ImageIcon size={18} />}
-                    title="Banner UAB"
-                    text="Imagem criada pela IA"
-                  />
-
-                  <PreviewCard
-                    icon={<Star size={18} />}
-                    title="Presente do Henry"
-                    text="Memória favorita"
-                  />
-                </div>
-              </div>
-
-            </div>
+          <div className="relative lg:scale-95 xl:scale-100">
+            <DashboardPreview />
           </div>
         </div>
+      </div>
 
+      <div className="border-t border-slate-800 bg-slate-900/40 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-10 px-6 py-5 text-sm text-slate-500">
+          <span>Guarde</span>
+          <span>Organize</span>
+          <span>Pesquise</span>
+          <span>Pergunte</span>
+          <span>Encontre</span>
+        </div>
       </div>
     </section>
   );
 }
 
-type PreviewCardProps = {
+type FeatureItemProps = {
   icon: React.ReactNode;
-  title: string;
-  text: string;
+  label: string;
 };
 
-function PreviewCard({
+function FeatureItem({
   icon,
-  title,
-  text,
-}: PreviewCardProps) {
+  label,
+}: FeatureItemProps) {
   return (
-    <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 transition hover:border-blue-500/30">
-      <div className="flex items-center gap-3">
-        <div className="text-blue-500">
-          {icon}
-        </div>
+    <div className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/50 px-4 py-3 text-sm text-slate-300 backdrop-blur-xl">
+      <span className="text-blue-400">
+        {icon}
+      </span>
 
-        <div className="min-w-0">
-          <p className="truncate font-semibold text-white">
-            {title}
-          </p>
-
-          <p className="truncate text-sm text-zinc-500">
-            {text}
-          </p>
-        </div>
-      </div>
+      {label}
     </div>
   );
 }

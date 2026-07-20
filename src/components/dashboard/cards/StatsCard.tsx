@@ -2,34 +2,58 @@ type StatsCardProps = {
   title: string;
   value: number | string;
   icon: React.ReactNode;
-  color?: string;
 };
 
 export default function StatsCard({
   title,
   value,
   icon,
-  color = "bg-zinc-900",
 }: StatsCardProps) {
   return (
     <div
-      className={`${color} rounded-2xl border border-zinc-800 p-6 transition hover:border-blue-500 hover:shadow-lg`}
+      className="
+        rounded-2xl
+        border
+        p-6
+        transition-all
+        duration-300
+        hover:-translate-y-1
+        hover:shadow-xl
+      "
+      style={{
+        background: "var(--card)",
+        borderColor: "var(--border)",
+      }}
     >
       <div className="flex items-center justify-between">
 
         <div>
 
-          <p className="text-sm text-zinc-400">
+          <p
+            className="text-sm"
+            style={{
+              color: "var(--muted)",
+            }}
+          >
             {title}
           </p>
 
-          <h2 className="mt-2 text-4xl font-bold">
+          <h2
+            className="mt-2 text-4xl font-bold"
+            style={{
+              color: "var(--foreground)",
+            }}
+          >
             {value}
           </h2>
 
         </div>
 
-        <div className="text-blue-500">
+        <div
+          style={{
+            color: "var(--primary)",
+          }}
+        >
           {icon}
         </div>
 

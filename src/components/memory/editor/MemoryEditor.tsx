@@ -1,8 +1,14 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import {
+  type FormEvent,
+  useEffect,
+  useState,
+} from "react";
 
+import FileUploader from "@/components/memory/upload/FileUploader";
 import Button from "@/components/ui/button/Button";
+
 import type { Memory } from "@/types/memory";
 
 export type MemoryFormData = {
@@ -11,6 +17,7 @@ export type MemoryFormData = {
   content: string;
   category: string | null;
   tags: string[];
+  files: File[];
 };
 
 type MemoryEditorProps = {
@@ -18,7 +25,9 @@ type MemoryEditorProps = {
   loading?: boolean;
   submitLabel?: string;
   onCancel: () => void;
-  onSubmit: (data: MemoryFormData) => Promise<void> | void;
+  onSubmit: (
+    data: MemoryFormData
+  ) => Promise<void> | void;
 };
 
 export default function MemoryEditor({
@@ -33,26 +42,34 @@ export default function MemoryEditor({
   const [content, setContent] = useState("");
   const [category, setCategory] = useState("");
   const [tagsText, setTagsText] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [errorMessage, setErrorMessage] =
+    useState("");
 
   useEffect(() => {
     setTitle(initialData?.title ?? "");
     setSummary(initialData?.summary ?? "");
     setContent(initialData?.content ?? "");
     setCategory(initialData?.category ?? "");
-    setTagsText(initialData?.tags?.join(", ") ?? "");
+    setTagsText(
+      initialData?.tags?.join(", ") ?? ""
+    );
+
+    setFiles([]);
     setErrorMessage("");
   }, [initialData]);
 
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>
-  ) {
+  ): Promise<void> {
     event.preventDefault();
 
     setErrorMessage("");
 
     if (!title.trim()) {
-      setErrorMessage("Informe um título para a memória.");
+      setErrorMessage(
+        "Informe um título para a memória."
+      );
       return;
     }
 
@@ -67,6 +84,7 @@ export default function MemoryEditor({
       content: content.trim(),
       category: category.trim() || null,
       tags,
+      files,
     });
   }
 
@@ -87,7 +105,9 @@ export default function MemoryEditor({
           id="editor-title"
           type="text"
           value={title}
-          onChange={(event) => setTitle(event.target.value)}
+          onChange={(event) =>
+            setTitle(event.target.value)
+          }
           disabled={loading}
           autoFocus
           placeholder="Título da memória"
@@ -107,7 +127,9 @@ export default function MemoryEditor({
           id="editor-summary"
           type="text"
           value={summary}
-          onChange={(event) => setSummary(event.target.value)}
+          onChange={(event) =>
+            setSummary(event.target.value)
+          }
           disabled={loading}
           placeholder="Uma descrição curta"
           className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-white outline-none transition placeholder:text-zinc-600 focus:border-blue-500 disabled:opacity-60"
@@ -125,7 +147,9 @@ export default function MemoryEditor({
         <textarea
           id="editor-content"
           value={content}
-          onChange={(event) => setContent(event.target.value)}
+          onChange={(event) =>
+            setContent(event.target.value)
+          }
           disabled={loading}
           rows={8}
           placeholder="Conteúdo completo da memória"
@@ -146,7 +170,9 @@ export default function MemoryEditor({
             id="editor-category"
             type="text"
             value={category}
-            onChange={(event) => setCategory(event.target.value)}
+            onChange={(event) =>
+              setCategory(event.target.value)
+            }
             disabled={loading}
             placeholder="Ex.: Trabalho"
             className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-white outline-none transition placeholder:text-zinc-600 focus:border-blue-500 disabled:opacity-60"
@@ -165,12 +191,34 @@ export default function MemoryEditor({
             id="editor-tags"
             type="text"
             value={tagsText}
-            onChange={(event) => setTagsText(event.target.value)}
+            onChange={(event) =>
+              setTagsText(event.target.value)
+            }
             disabled={loading}
             placeholder="trabalho, projeto, importante"
             className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-white outline-none transition placeholder:text-zinc-600 focus:border-blue-500 disabled:opacity-60"
           />
         </div>
+      </div>
+
+      <div>
+        <div className="mb-3">
+          <p className="text-sm font-medium text-zinc-300">
+            Anexos
+          </p>
+
+          <p className="mt-1 text-xs leading-5 text-zinc-500">
+            Adicione documentos, imagens, áudios ou
+            vídeos relacionados a esta memória.
+          </p>
+        </div>
+
+        <FileUploader
+          disabled={loading}
+          maxFiles={5}
+          maxFileSizeMb={20}
+          onFilesChange={setFiles}
+        />
       </div>
 
       {errorMessage && (
@@ -193,7 +241,9 @@ export default function MemoryEditor({
           type="submit"
           disabled={loading}
         >
-          {loading ? "Salvando..." : submitLabel}
+          {loading
+            ? "Salvando..."
+            : submitLabel}
         </Button>
       </div>
     </form>
