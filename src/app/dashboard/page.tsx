@@ -1,52 +1,35 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import Link from "next/link";
 
 import {
   Archive,
   ArrowRight,
   Brain,
   Clock3,
-  FileText,
   Lightbulb,
   Sparkles,
   Star,
   TrendingUp,
 } from "lucide-react";
 
-import Link from "next/link";
-
 import AppLayout from "@/components/layout/AppLayout";
 import WelcomeCard from "@/components/dashboard/WelcomeCard";
-
 import RecentMemories from "@/components/dashboard/sections/RecentMemories";
 
-import NewMemoryModal from "@/components/memory/editor/NewMemoryModal";
-
-import type {
-  MemoryFormData,
-} from "@/components/memory/editor/MemoryEditor";
-
-import { useAuth } from "@/hooks/useAuth";
 import { useMemories } from "@/hooks/useMemories";
-
-import { createMemory } from "@/services/memoryService";
-
-import {
-  uploadAndRegisterMemoryFile,
-} from "@/services/fileService";
+import { useNewMemory } from "@/contexts/NewMemoryContext";
 
 export default function Dashboard() {
-  const { user } = useAuth();
-
   const {
     memories,
     loading,
-    reload,
   } = useMemories();
 
-  const [openModal, setOpenModal] =
-    useState(false);
+  const {
+    openNewMemory,
+  } = useNewMemory();
 
   const activeMemories = useMemo(
     () =>
@@ -78,15 +61,15 @@ export default function Dashboard() {
     () =>
       [...activeMemories]
         .sort((first, second) => {
-          const firstDate = new Date(
-            first.updated_at ||
-              first.created_at
-          ).getTime();
+          const firstDate = getMemoryTimestamp(
+            first.updated_at,
+            first.created_at
+          );
 
-          const secondDate = new Date(
-            second.updated_at ||
-              second.created_at
-          ).getTime();
+          const secondDate = getMemoryTimestamp(
+            second.updated_at,
+            second.created_at
+          );
 
           return secondDate - firstDate;
         })
@@ -116,68 +99,14 @@ export default function Dashboard() {
   const uncategorizedMemories =
     total - categorizedMemories;
 
-  async function handleCreateMemory(
-    data: MemoryFormData
-  ): Promise<void> {
-    if (!user) {
-      throw new Error(
-        "Sua sessão não foi encontrada."
-      );
-    }
-
-    const createdMemory =
-      await createMemory({
-        user_id: user.id,
-        title: data.title,
-        summary: data.summary,
-        content: data.content,
-        favorite: false,
-        archived: false,
-        category: data.category,
-        tags: data.tags,
-        last_opened: null,
-      });
-
-    const failedUploads: string[] = [];
-
-    for (const file of data.files) {
-      try {
-        await uploadAndRegisterMemoryFile({
-          file,
-          userId: user.id,
-          memoryId: createdMemory.id,
-        });
-      } catch (error) {
-        console.error(
-          `Erro ao enviar ${file.name}:`,
-          error
-        );
-
-        failedUploads.push(file.name);
-      }
-    }
-
-    await reload();
-
-    setOpenModal(false);
-
-    if (failedUploads.length > 0) {
-      window.alert(
-        `A memória foi criada, mas alguns arquivos não puderam ser enviados:\n\n${failedUploads.join(
-          "\n"
-        )}`
-      );
-    }
-  }
-
   return (
     <AppLayout title="Início">
       <div className="space-y-8">
-<WelcomeCard
-  totalMemories={total}
-  favoriteMemories={favorites}
-  onNewMemory={() => setOpenModal(true)}
-/>
+        <WelcomeCard
+          totalMemories={total}
+          favoriteMemories={favorites}
+          onNewMemory={openNewMemory}
+        />
 
         <DashboardStatistics
           total={total}
@@ -201,7 +130,9 @@ export default function Dashboard() {
             <TodayCard
               total={total}
               favorites={favorites}
-              categorized={categorizedMemories}
+              categorized={
+                categorizedMemories
+              }
               tagged={memoriesWithTags}
             />
 
@@ -218,14 +149,6 @@ export default function Dashboard() {
           </div>
         </section>
       </div>
-
-      <NewMemoryModal
-        open={openModal}
-        onClose={() =>
-          setOpenModal(false)
-        }
-        onSave={handleCreateMemory}
-      />
     </AppLayout>
   );
 }
@@ -255,7 +178,8 @@ function DashboardStatistics({
     {
       label: "Favoritas",
       value: favorites,
-      description: "Marcadas como importantes",
+      description:
+        "Marcadas como importantes",
       icon: <Star size={23} />,
       iconClass:
         "bg-amber-500/10 text-amber-500",
@@ -263,7 +187,8 @@ function DashboardStatistics({
     {
       label: "Recentes",
       value: recent,
-      description: "Continue de onde parou",
+      description:
+        "Continue de onde parou",
       icon: <Clock3 size={23} />,
       iconClass:
         "bg-blue-500/10 text-blue-500",
@@ -271,7 +196,8 @@ function DashboardStatistics({
     {
       label: "Arquivadas",
       value: archived,
-      description: "Guardadas no arquivo",
+      description:
+        "Guardadas no arquivo",
       icon: <Archive size={23} />,
       iconClass:
         "bg-slate-500/10 text-slate-500",
@@ -575,7 +501,7 @@ function RecentMemoriesSkeleton() {
   return (
     <section className="space-y-4">
       <div
-        className="h-8 w-72 animate-pulse rounded-xl"
+        className="h-8 w-64 max-w-full animate-pulse rounded-xl sm:w-72"
         style={{
           backgroundColor:
             "var(--background-secondary)",
@@ -595,4 +521,23 @@ function RecentMemoriesSkeleton() {
       ))}
     </section>
   );
+}
+
+function getMemoryTimestamp(
+  updatedAt?: string | null,
+  createdAt?: string | null
+): number {
+  const dateValue =
+    updatedAt || createdAt;
+
+  if (!dateValue) {
+    return 0;
+  }
+
+  const timestamp =
+    new Date(dateValue).getTime();
+
+  return Number.isNaN(timestamp)
+    ? 0
+    : timestamp;
 }

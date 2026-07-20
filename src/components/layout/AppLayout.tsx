@@ -5,6 +5,15 @@ import { useState } from "react";
 import AuthGuard from "@/components/auth/AuthGuard";
 import Header from "@/components/layout/Header";
 import Sidebar from "@/components/layout/Sidebar";
+import NewMemoryModal from "@/components/memory/editor/NewMemoryModal";
+
+import type { MemoryFormData } from "@/components/memory/editor/MemoryEditor";
+
+import { useAuth } from "@/hooks/useAuth";
+import { useNewMemory } from "@/contexts/NewMemoryContext";
+
+import { createMemory } from "@/services/memoryService";
+import { uploadAndRegisterMemoryFile } from "@/services/fileService";
 
 type AppLayoutProps = {
   title: string;
@@ -15,8 +24,73 @@ export default function AppLayout({
   title,
   children,
 }: AppLayoutProps) {
+  const { user } = useAuth();
+
+  const {
+    newMemoryOpen,
+    closeNewMemory,
+  } = useNewMemory();
+
   const [mobileMenuOpen, setMobileMenuOpen] =
     useState(false);
+
+  async function handleCreateMemory(
+    data: MemoryFormData
+  ): Promise<void> {
+    if (!user) {
+      throw new Error(
+        "Sua sessão não foi encontrada. Entre novamente."
+      );
+    }
+
+    const createdMemory =
+      await createMemory({
+        user_id: user.id,
+        title: data.title,
+        summary: data.summary,
+        content: data.content,
+        category: data.category,
+        tags: data.tags,
+        favorite: false,
+        archived: false,
+        last_opened: null,
+      });
+
+    const failedUploads: string[] = [];
+
+    for (const file of data.files ?? []) {
+      try {
+        await uploadAndRegisterMemoryFile({
+          file,
+          userId: user.id,
+          memoryId: createdMemory.id,
+        });
+      } catch (error) {
+        console.error(
+          `Erro ao enviar o arquivo ${file.name}:`,
+          error
+        );
+
+        failedUploads.push(file.name);
+      }
+    }
+
+    closeNewMemory();
+
+    if (failedUploads.length > 0) {
+      window.alert(
+        `A memória foi criada, mas estes arquivos não puderam ser enviados:\n\n${failedUploads.join(
+          "\n"
+        )}`
+      );
+    }
+
+    /*
+     * Recarrega os dados das telas que usam hooks
+     * locais para listar as memórias.
+     */
+    window.location.reload();
+  }
 
   return (
     <AuthGuard>
@@ -70,6 +144,12 @@ export default function AppLayout({
             </div>
           </main>
         </div>
+
+        <NewMemoryModal
+          open={newMemoryOpen}
+          onClose={closeNewMemory}
+          onSave={handleCreateMemory}
+        />
       </div>
     </AuthGuard>
   );
