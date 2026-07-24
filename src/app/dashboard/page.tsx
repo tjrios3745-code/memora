@@ -10,11 +10,10 @@ export default function DashboardPage() {
   const [isPro, setIsPro] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  // 🧠 CHAT
+  // CHAT
   const [chat, setChat] = useState<any[]>([]);
   const [input, setInput] = useState("");
 
-  // 🚀 LOAD INICIAL
   useEffect(() => {
     loadData();
   }, []);
@@ -30,7 +29,6 @@ export default function DashboardPage() {
 
     setUser(currentUser);
 
-    // 🔐 VERIFICAR PRO
     const { data: profile } = await supabase
       .from("profiles")
       .select("is_pro")
@@ -39,7 +37,6 @@ export default function DashboardPage() {
 
     setIsPro(profile?.is_pro || false);
 
-    // 📦 CARREGAR MEMÓRIAS
     const { data } = await supabase
       .from("entities")
       .select("*")
@@ -64,7 +61,7 @@ export default function DashboardPage() {
     window.location.href = data.url;
   }
 
-  // 🧠 SALVAR MEMÓRIA COM IA
+  // 🧠 SALVAR MEMÓRIA
   async function salvarMemoria() {
     await fetch("/api/memories/create", {
       method: "POST",
@@ -173,43 +170,56 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* 🤖 CHAT IA */}
-        {isPro ? (
-          <div className="bg-white p-4 rounded-xl mb-6">
-            <h2 className="font-bold mb-2">🤖 Memora IA</h2>
+        {/* 🤖 IA */}
+        <div className="mb-6">
 
-            <div className="h-64 overflow-y-auto mb-4">
-              {chat.map((c, i) => (
-                <div
-                  key={i}
-                  className={c.role === "user" ? "text-right" : ""}
-                >
-                  <p className="mb-2">{c.text}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex gap-2">
-              <input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                className="flex-1 border p-2 rounded"
-                placeholder="Pergunte algo..."
-              />
-
+          {!isPro ? (
+            // 🔒 BLOQUEIO AQUI
+            <div className="bg-yellow-200 p-4 rounded-xl text-center">
+              🤖 IA disponível apenas no plano PRO
+              <br />
               <button
-                onClick={enviarMensagem}
-                className="bg-purple-600 text-white px-4 rounded"
+                onClick={virarPro}
+                className="mt-2 bg-black text-white px-4 py-1 rounded"
               >
-                Enviar
+                Virar PRO
               </button>
             </div>
-          </div>
-        ) : (
-          <div className="bg-white p-4 rounded-xl mb-6 text-center">
-            🔒 IA disponível apenas no plano PRO
-          </div>
-        )}
+          ) : (
+            // 🧠 CHAT IA
+            <div className="bg-white p-4 rounded-xl">
+              <h2 className="font-bold mb-2">🤖 Memora IA</h2>
+
+              <div className="h-64 overflow-y-auto mb-4">
+                {chat.map((c, i) => (
+                  <div
+                    key={i}
+                    className={c.role === "user" ? "text-right" : ""}
+                  >
+                    <p className="mb-2">{c.text}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex gap-2">
+                <input
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  className="flex-1 border p-2 rounded"
+                  placeholder="Pergunte algo..."
+                />
+
+                <button
+                  onClick={enviarMensagem}
+                  className="bg-purple-600 text-white px-4 rounded"
+                >
+                  Enviar
+                </button>
+              </div>
+            </div>
+          )}
+
+        </div>
 
         {/* MEMÓRIAS */}
         <div className="grid grid-cols-2 gap-4">
