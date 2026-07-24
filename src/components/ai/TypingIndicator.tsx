@@ -4,22 +4,50 @@ import { Brain } from "lucide-react";
 
 export default function TypingIndicator() {
   return (
-    <div className="flex items-start gap-4">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white">
-        <Brain size={20} />
+    <div className="flex items-start gap-3">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-md">
+        <Brain size={18} />
       </div>
 
-      <div className="rounded-3xl border border-slate-800 bg-slate-900/70 px-5 py-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-blue-400">
-          Memora AI
-        </p>
-
-        <div className="mt-3 flex items-center gap-1.5">
-          <span className="h-2 w-2 animate-bounce rounded-full bg-slate-400 [animation-delay:-0.3s]" />
-          <span className="h-2 w-2 animate-bounce rounded-full bg-slate-400 [animation-delay:-0.15s]" />
-          <span className="h-2 w-2 animate-bounce rounded-full bg-slate-400" />
+      <div
+        className="rounded-2xl rounded-bl-md border px-5 py-4"
+        style={{
+          backgroundColor:
+            "var(--background-card)",
+          borderColor: "var(--border)",
+        }}
+      >
+        <div className="flex items-center gap-1.5">
+          <TypingDot delay="0ms" />
+          <TypingDot delay="160ms" />
+          <TypingDot delay="320ms" />
         </div>
+
+        <p
+          className="mt-2 text-xs"
+          style={{
+            color:
+              "var(--foreground-muted)",
+          }}
+        >
+          Consultando suas memórias...
+        </p>
       </div>
     </div>
+  );
+}
+
+function TypingDot({
+  delay,
+}: {
+  delay: string;
+}) {
+  return (
+    <span
+      className="h-2 w-2 animate-bounce rounded-full bg-violet-500"
+      style={{
+        animationDelay: delay,
+      }}
+    />
   );
 }

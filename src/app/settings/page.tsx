@@ -297,7 +297,7 @@ function ProfileSection({
             </p>
 
             <span className="mt-3 inline-flex rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-xs font-medium text-blue-300">
-              Memora Beta
+              Memora 0.9 RC
             </span>
           </div>
         </div>

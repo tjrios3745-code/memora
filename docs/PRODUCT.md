@@ -216,7 +216,7 @@ Pesquisa
 
 # Próximas versões
 
-## Beta 0.3
+## 0.9 RC 
 
 Categorias
 

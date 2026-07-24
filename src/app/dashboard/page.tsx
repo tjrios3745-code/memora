@@ -1,543 +1,227 @@
 "use client";
 
-import { useMemo } from "react";
-import Link from "next/link";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
+import Sidebar from "@/components/Sidebar";
 
-import {
-  Archive,
-  ArrowRight,
-  Brain,
-  Clock3,
-  Lightbulb,
-  Sparkles,
-  Star,
-  TrendingUp,
-} from "lucide-react";
+export default function DashboardPage() {
+  const [memories, setMemories] = useState<any[]>([]);
+  const [user, setUser] = useState<any>(null);
+  const [isPro, setIsPro] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-import AppLayout from "@/components/layout/AppLayout";
-import WelcomeCard from "@/components/dashboard/WelcomeCard";
-import RecentMemories from "@/components/dashboard/sections/RecentMemories";
+  // 🧠 CHAT
+  const [chat, setChat] = useState<any[]>([]);
+  const [input, setInput] = useState("");
 
-import { useMemories } from "@/hooks/useMemories";
-import { useNewMemory } from "@/contexts/NewMemoryContext";
+  // 🚀 LOAD INICIAL
+  useEffect(() => {
+    loadData();
+  }, []);
 
-export default function Dashboard() {
-  const {
-    memories,
-    loading,
-  } = useMemories();
+  async function loadData() {
+    const { data: userData } = await supabase.auth.getUser();
+    const currentUser = userData.user;
 
-  const {
-    openNewMemory,
-  } = useNewMemory();
+    if (!currentUser) {
+      setLoading(false);
+      return;
+    }
 
-  const activeMemories = useMemo(
-    () =>
-      memories.filter(
-        (memory) => !memory.archived
-      ),
-    [memories]
-  );
+    setUser(currentUser);
 
-  const total = activeMemories.length;
+    // 🔐 VERIFICAR PRO
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("is_pro")
+      .eq("id", currentUser.id)
+      .single();
 
-  const favorites = useMemo(
-    () =>
-      activeMemories.filter(
-        (memory) => memory.favorite
-      ).length,
-    [activeMemories]
-  );
+    setIsPro(profile?.is_pro || false);
 
-  const archived = useMemo(
-    () =>
-      memories.filter(
-        (memory) => memory.archived
-      ).length,
-    [memories]
-  );
+    // 📦 CARREGAR MEMÓRIAS
+    const { data } = await supabase
+      .from("entities")
+      .select("*")
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false });
 
-  const recentMemories = useMemo(
-    () =>
-      [...activeMemories]
-        .sort((first, second) => {
-          const firstDate = getMemoryTimestamp(
-            first.updated_at,
-            first.created_at
-          );
-
-          const secondDate = getMemoryTimestamp(
-            second.updated_at,
-            second.created_at
-          );
-
-          return secondDate - firstDate;
-        })
-        .slice(0, 4),
-    [activeMemories]
-  );
-
-  const categorizedMemories = useMemo(
-    () =>
-      activeMemories.filter(
-        (memory) =>
-          Boolean(memory.category?.trim())
-      ).length,
-    [activeMemories]
-  );
-
-  const memoriesWithTags = useMemo(
-    () =>
-      activeMemories.filter(
-        (memory) =>
-          Array.isArray(memory.tags) &&
-          memory.tags.length > 0
-      ).length,
-    [activeMemories]
-  );
-
-  const uncategorizedMemories =
-    total - categorizedMemories;
-
-  return (
-    <AppLayout title="Início">
-      <div className="space-y-8">
-        <WelcomeCard
-          totalMemories={total}
-          favoriteMemories={favorites}
-          onNewMemory={openNewMemory}
-        />
-
-        <DashboardStatistics
-          total={total}
-          favorites={favorites}
-          recent={recentMemories.length}
-          archived={archived}
-        />
-
-        <section className="grid gap-6 xl:grid-cols-[1.4fr_0.8fr]">
-          <div className="min-w-0">
-            {loading ? (
-              <RecentMemoriesSkeleton />
-            ) : (
-              <RecentMemories
-                memories={recentMemories}
-              />
-            )}
-          </div>
-
-          <div className="space-y-6">
-            <TodayCard
-              total={total}
-              favorites={favorites}
-              categorized={
-                categorizedMemories
-              }
-              tagged={memoriesWithTags}
-            />
-
-            <InsightCard
-              total={total}
-              uncategorized={
-                uncategorizedMemories
-              }
-            />
-
-            <AICompactCard
-              totalMemories={total}
-            />
-          </div>
-        </section>
-      </div>
-    </AppLayout>
-  );
-}
-
-type DashboardStatisticsProps = {
-  total: number;
-  favorites: number;
-  recent: number;
-  archived: number;
-};
-
-function DashboardStatistics({
-  total,
-  favorites,
-  recent,
-  archived,
-}: DashboardStatisticsProps) {
-  const statistics = [
-    {
-      label: "Memórias",
-      value: total,
-      description: "Na sua biblioteca",
-      icon: <Brain size={23} />,
-      iconClass:
-        "bg-violet-500/10 text-violet-500",
-    },
-    {
-      label: "Favoritas",
-      value: favorites,
-      description:
-        "Marcadas como importantes",
-      icon: <Star size={23} />,
-      iconClass:
-        "bg-amber-500/10 text-amber-500",
-    },
-    {
-      label: "Recentes",
-      value: recent,
-      description:
-        "Continue de onde parou",
-      icon: <Clock3 size={23} />,
-      iconClass:
-        "bg-blue-500/10 text-blue-500",
-    },
-    {
-      label: "Arquivadas",
-      value: archived,
-      description:
-        "Guardadas no arquivo",
-      icon: <Archive size={23} />,
-      iconClass:
-        "bg-slate-500/10 text-slate-500",
-    },
-  ];
-
-  return (
-    <section>
-      <div className="mb-5 flex items-end justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold text-violet-500">
-            Visão geral
-          </p>
-
-          <h2
-            className="mt-1 text-2xl font-bold"
-            style={{
-              color: "var(--foreground)",
-            }}
-          >
-            Sua memória em números
-          </h2>
-        </div>
-
-        <Link
-          href="/memories"
-          className="hidden items-center gap-2 text-sm font-semibold text-violet-500 transition hover:gap-3 sm:flex"
-        >
-          Ver biblioteca
-          <ArrowRight size={16} />
-        </Link>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {statistics.map((item) => (
-          <article
-            key={item.label}
-            className="group rounded-3xl border p-5 transition duration-300 hover:-translate-y-1 hover:border-violet-500/30 hover:shadow-xl"
-            style={{
-              backgroundColor:
-                "var(--background-card)",
-              borderColor: "var(--border)",
-              color: "var(--foreground)",
-            }}
-          >
-            <div className="flex items-start justify-between">
-              <div
-                className={`flex h-12 w-12 items-center justify-center rounded-2xl ${item.iconClass}`}
-              >
-                {item.icon}
-              </div>
-
-              <TrendingUp
-                size={17}
-                style={{
-                  color:
-                    "var(--foreground-muted)",
-                }}
-              />
-            </div>
-
-            <p className="mt-6 text-3xl font-bold">
-              {item.value}
-            </p>
-
-            <p className="mt-2 font-semibold">
-              {item.label}
-            </p>
-
-            <p
-              className="mt-1 text-xs leading-5"
-              style={{
-                color:
-                  "var(--foreground-muted)",
-              }}
-            >
-              {item.description}
-            </p>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-type TodayCardProps = {
-  total: number;
-  favorites: number;
-  categorized: number;
-  tagged: number;
-};
-
-function TodayCard({
-  total,
-  favorites,
-  categorized,
-  tagged,
-}: TodayCardProps) {
-  const items = [
-    {
-      label: "Memórias armazenadas",
-      value: total,
-    },
-    {
-      label: "Favoritas",
-      value: favorites,
-    },
-    {
-      label: "Com categoria",
-      value: categorized,
-    },
-    {
-      label: "Com tags",
-      value: tagged,
-    },
-  ];
-
-  return (
-    <section
-      className="rounded-3xl border p-6"
-      style={{
-        backgroundColor:
-          "var(--background-card)",
-        borderColor: "var(--border)",
-        color: "var(--foreground)",
-      }}
-    >
-      <p className="text-sm font-semibold text-violet-500">
-        Hoje no Memora
-      </p>
-
-      <h2 className="mt-1 text-2xl font-bold">
-        Sua central de memória
-      </h2>
-
-      <p
-        className="mt-2 text-sm leading-6"
-        style={{
-          color: "var(--foreground-muted)",
-        }}
-      >
-        Um resumo rápido da organização da sua
-        biblioteca.
-      </p>
-
-      <div className="mt-6 grid grid-cols-2 gap-3">
-        {items.map((item) => (
-          <div
-            key={item.label}
-            className="rounded-2xl border p-4"
-            style={{
-              backgroundColor:
-                "var(--background-secondary)",
-              borderColor: "var(--border)",
-            }}
-          >
-            <p className="text-2xl font-bold">
-              {item.value}
-            </p>
-
-            <p
-              className="mt-1 text-xs"
-              style={{
-                color:
-                  "var(--foreground-muted)",
-              }}
-            >
-              {item.label}
-            </p>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function InsightCard({
-  total,
-  uncategorized,
-}: {
-  total: number;
-  uncategorized: number;
-}) {
-  const message =
-    total === 0
-      ? "Crie sua primeira memória para começar a construir sua segunda memória."
-      : uncategorized > 0
-        ? `${uncategorized} ${
-            uncategorized === 1
-              ? "memória ainda não possui categoria"
-              : "memórias ainda não possuem categoria"
-          }. Organizar esses registros facilitará futuras buscas.`
-        : "Todas as suas memórias possuem categoria. Sua biblioteca está bem organizada.";
-
-  return (
-    <section
-      className="relative overflow-hidden rounded-3xl border p-6"
-      style={{
-        backgroundColor:
-          "var(--background-card)",
-        borderColor: "var(--border)",
-        color: "var(--foreground)",
-      }}
-    >
-      <div className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-amber-500/10 blur-3xl" />
-
-      <div className="relative">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-500">
-          <Lightbulb size={21} />
-        </div>
-
-        <p className="mt-5 text-sm font-semibold text-amber-500">
-          Insight de organização
-        </p>
-
-        <p
-          className="mt-2 text-sm leading-7"
-          style={{
-            color:
-              "var(--foreground-muted)",
-          }}
-        >
-          {message}
-        </p>
-
-        <Link
-          href="/memories"
-          className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-violet-500 transition hover:gap-3"
-        >
-          Organizar biblioteca
-          <ArrowRight size={16} />
-        </Link>
-      </div>
-    </section>
-  );
-}
-
-function AICompactCard({
-  totalMemories,
-}: {
-  totalMemories: number;
-}) {
-  return (
-    <section
-      className="relative overflow-hidden rounded-3xl border p-6"
-      style={{
-        backgroundColor:
-          "var(--background-card)",
-        borderColor: "var(--border)",
-        color: "var(--foreground)",
-      }}
-    >
-      <div className="pointer-events-none absolute -bottom-12 -right-12 h-40 w-40 rounded-full bg-violet-500/15 blur-3xl" />
-
-      <div className="relative">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-violet-500/10 text-violet-500">
-            <Sparkles size={21} />
-          </div>
-
-          <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-500">
-            Em desenvolvimento
-          </span>
-        </div>
-
-        <h2 className="mt-5 text-xl font-bold">
-          Memora AI
-        </h2>
-
-        <p
-          className="mt-2 text-sm leading-6"
-          style={{
-            color:
-              "var(--foreground-muted)",
-          }}
-        >
-          Sua base possui {totalMemories}{" "}
-          {totalMemories === 1
-            ? "memória"
-            : "memórias"}{" "}
-          pronta para futuras conversas com a
-          inteligência artificial.
-        </p>
-
-        <Link
-          href="/ai"
-          className="mt-5 inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition hover:border-violet-500/30 hover:bg-violet-500/10 hover:text-violet-500"
-          style={{
-            borderColor: "var(--border)",
-          }}
-        >
-          Conhecer o Memora AI
-          <ArrowRight size={16} />
-        </Link>
-      </div>
-    </section>
-  );
-}
-
-function RecentMemoriesSkeleton() {
-  return (
-    <section className="space-y-4">
-      <div
-        className="h-8 w-64 max-w-full animate-pulse rounded-xl sm:w-72"
-        style={{
-          backgroundColor:
-            "var(--background-secondary)",
-        }}
-      />
-
-      {[1, 2, 3].map((item) => (
-        <div
-          key={item}
-          className="h-40 animate-pulse rounded-3xl border"
-          style={{
-            backgroundColor:
-              "var(--background-card)",
-            borderColor: "var(--border)",
-          }}
-        />
-      ))}
-    </section>
-  );
-}
-
-function getMemoryTimestamp(
-  updatedAt?: string | null,
-  createdAt?: string | null
-): number {
-  const dateValue =
-    updatedAt || createdAt;
-
-  if (!dateValue) {
-    return 0;
+    setMemories(data || []);
+    setLoading(false);
   }
 
-  const timestamp =
-    new Date(dateValue).getTime();
+  // 💰 STRIPE
+  async function virarPro() {
+    const res = await fetch("/api/stripe/checkout", {
+      method: "POST",
+      body: JSON.stringify({
+        userId: user.id,
+        email: user.email,
+      }),
+    });
 
-  return Number.isNaN(timestamp)
-    ? 0
-    : timestamp;
+    const data = await res.json();
+    window.location.href = data.url;
+  }
+
+  // 🧠 SALVAR MEMÓRIA COM IA
+  async function salvarMemoria() {
+    await fetch("/api/memories/create", {
+      method: "POST",
+      body: JSON.stringify({
+        title: "Nova memória",
+        content: "Teste do Memora IA",
+        userId: user.id,
+      }),
+    });
+
+    loadData();
+  }
+
+  // 🤖 CHAT IA
+  async function enviarMensagem() {
+    if (!input) return;
+
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      body: JSON.stringify({
+        message: input,
+        userId: user.id,
+      }),
+    });
+
+    const data = await res.json();
+
+    setChat([
+      ...chat,
+      { role: "user", text: input },
+      { role: "ai", text: data.reply },
+    ]);
+
+    setInput("");
+  }
+
+  if (loading) return <div className="p-10">Carregando...</div>;
+
+  return (
+    <div className="flex min-h-screen bg-gray-100">
+      <Sidebar />
+
+      <div className="flex-1 p-6">
+
+        {/* HEADER */}
+        <div className="flex justify-between items-center mb-6">
+          <input
+            placeholder="Buscar memórias..."
+            className="w-[400px] p-3 rounded-xl border"
+          />
+
+          <div className="flex gap-3">
+            {!isPro && (
+              <button
+                onClick={virarPro}
+                className="bg-yellow-400 px-4 py-2 rounded-xl font-bold"
+              >
+                🚀 Virar PRO
+              </button>
+            )}
+
+            <button
+              onClick={salvarMemoria}
+              className="bg-purple-600 text-white px-4 py-2 rounded-xl"
+            >
+              + Nova memória
+            </button>
+          </div>
+        </div>
+
+        {/* ALERTA FREE */}
+        {!isPro && (
+          <div className="bg-yellow-200 p-4 rounded-xl mb-6 flex justify-between">
+            <div>
+              <strong>Plano FREE</strong> — limite de 5 memórias
+            </div>
+
+            <button
+              onClick={virarPro}
+              className="bg-yellow-400 px-3 py-1 rounded-lg"
+            >
+              Virar PRO
+            </button>
+          </div>
+        )}
+
+        {/* HERO */}
+        <div className="bg-gradient-to-r from-purple-300 to-blue-300 p-6 rounded-2xl mb-6">
+          <h1 className="text-2xl font-bold">
+            Bom dia,{" "}
+            <span className="text-purple-700">
+              {user?.email?.split("@")[0] || "Ninja"}
+            </span>
+          </h1>
+
+          <p>Sua central de memórias neurais</p>
+
+          <div className="flex gap-4 mt-4">
+            <div className="bg-white p-4 rounded-xl">
+              Memórias: {memories.length}
+            </div>
+
+            <div className="bg-white p-4 rounded-xl">
+              Favoritas: {memories.filter((m) => m.favorite).length}
+            </div>
+          </div>
+        </div>
+
+        {/* 🤖 CHAT IA */}
+        {isPro ? (
+          <div className="bg-white p-4 rounded-xl mb-6">
+            <h2 className="font-bold mb-2">🤖 Memora IA</h2>
+
+            <div className="h-64 overflow-y-auto mb-4">
+              {chat.map((c, i) => (
+                <div
+                  key={i}
+                  className={c.role === "user" ? "text-right" : ""}
+                >
+                  <p className="mb-2">{c.text}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex gap-2">
+              <input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                className="flex-1 border p-2 rounded"
+                placeholder="Pergunte algo..."
+              />
+
+              <button
+                onClick={enviarMensagem}
+                className="bg-purple-600 text-white px-4 rounded"
+              >
+                Enviar
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="bg-white p-4 rounded-xl mb-6 text-center">
+            🔒 IA disponível apenas no plano PRO
+          </div>
+        )}
+
+        {/* MEMÓRIAS */}
+        <div className="grid grid-cols-2 gap-4">
+          {memories.map((m) => (
+            <div key={m.id} className="bg-white p-4 rounded-xl shadow">
+              <h2 className="font-bold">{m.title}</h2>
+              <p className="text-gray-500">{m.content}</p>
+            </div>
+          ))}
+        </div>
+
+      </div>
+    </div>
+  );
 }

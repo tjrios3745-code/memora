@@ -39,11 +39,19 @@ export default function Hero({
 
       <div className="relative mx-auto grid min-h-[calc(100vh-76px)] max-w-7xl items-center gap-16 px-6 py-20 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/20 bg-blue-500/10 px-4 py-2 text-sm font-semibold text-blue-300 backdrop-blur-xl">
-            <Sparkles size={16} />
-            Memora AI Beta
-          </div>
+          <div className="inline-flex flex-col items-start rounded-2xl border border-blue-500/20 bg-blue-500/10 px-4 py-3 text-blue-300 backdrop-blur-xl">
+  
+  <div className="flex items-center gap-2 text-sm font-semibold">
+    <Sparkles size={16} />
+    MEMORA
+  </div>
 
+  <span className="text-[11px] font-medium bg-gradient-to-r from-blue-300 to-indigo-300 bg-clip-text text-transparent">
+    2026 Edition
+  </span>
+
+</div>
+          
           <h1 className="mt-8 max-w-2xl text-5xl font-bold leading-[1.05] tracking-tight text-white lg:text-7xl">
             Nunca mais esqueça
             <span className="mt-3 block bg-gradient-to-r from-blue-400 via-cyan-300 to-indigo-400 bg-clip-text text-transparent">

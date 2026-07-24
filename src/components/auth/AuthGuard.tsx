@@ -3,7 +3,7 @@
  * MEMORA AI
  * Componente de Proteção de Rotas
  * Arquivo: src/components/auth/AuthGuard.tsx
- * Versão: Beta 0.1
+ * Versão 0.9 RC
  * ============================================================
  */
 

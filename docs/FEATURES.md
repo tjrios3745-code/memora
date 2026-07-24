@@ -2,11 +2,11 @@
 
 # FEATURES
 
-Versão: Beta 0.2
+Versão: 0.9 RC
 
 Última atualização: Julho de 2026
 
----
+Status atual: Release Candidate
 
 # Legenda
 
@@ -23,26 +23,25 @@ Versão: Beta 0.2
 
 | Módulo | Progresso |
 |---------|-----------|
-| 🔐 Autenticação | ██████████ 100% |
-| 🏠 Dashboard | ████░░░░░░ 40% |
-| 📝 Memórias | █████░░░░░ 50% |
-| 🤖 IA | ░░░░░░░░░░ 0% |
-| 📎 Documentos | ░░░░░░░░░░ 0% |
+| 🔐 Autenticação | █████████░ 90% |
+| 🏠 Dashboard | █████████░ 90% |
+| 📝 Memórias | ██████████ 100% |
+| 🤖 IA | █████░░░░░ 50% |
+| 📎 Documentos | ████████░░ 80% |
 | 👥 Workspaces | ░░░░░░░░░░ 0% |
-| ⚙ Configurações | ██████░░░░ 60% |
-| 📱 Mobile | ██░░░░░░░░ 20% |
+| ⚙ Configurações | ████████░░ 80% |
+| 📱 Mobile | ████████░░ 80% |
 | 👨‍💼 Administração | ░░░░░░░░░░ 0% |
 
 ---
 
 ## Progresso do Projeto
 
-████░░░░░░ 35%
+█████████░ 85%
 
-Versão Atual
+## Versão Atual
 
-Beta 0.2
----
+0.9 RC
 
 # PRIORIDADES
 
@@ -60,13 +59,13 @@ Beta 0.2
 
 | Funcionalidade | Status | Prioridade | Versão |
 |----------------|--------|------------|---------|
-| Landing Page | ✅ | 🔴 | Beta 0.1 |
-| Cadastro | ✅ | 🔴 | Beta 0.1 |
-| Login | ✅ | 🔴 | Beta 0.1 |
-| Logout | ✅ | 🔴 | Beta 0.2 |
-| Recuperação de senha | 🟡 | 🔴 | Beta 0.2 |
-| Login Google | ⚪ | 🟠 | Beta 0.4 |
-| Login Microsoft | ⚪ | 🟢 | Beta 0.5 |
+| Landing Page | ✅ | 🔴 | 0.9 RC  |
+| Cadastro | ✅ | 🔴 | 0.9 RC  |
+| Login | ✅ | 🔴 | 0.9 RC  |
+| Logout | ✅ | 🔴 | 0.9 RC  |
+| Recuperação de senha | 🟡 | 🔴 | 0.9 RC  |
+| Login Google | ⚪ | 🟠 | 0.9 RC  |
+| Login Microsoft | ⚪ | 🟢 | 0.9 RC  |
 
 ---
 
@@ -74,54 +73,62 @@ Beta 0.2
 
 | Funcionalidade | Status | Prioridade | Versão |
 |----------------|--------|------------|---------|
-| Cards de estatísticas | 🟡 | 🔴 | Beta 0.2 |
-| Memórias recentes | 🟡 | 🔴 | Beta 0.2 |
-| Atalhos rápidos | ⚪ | 🟠 | Beta 0.3 |
-| Sugestões da IA | ⚪ | 🟠 | Beta 0.5 |
+| Cards de estatísticas | 🟡 | 🔴 | 0.9 RC  |
+| Memórias recentes | 🟡 | 🔴 | 0.9 RC  |
+| Atalhos rápidos | ⚪ | 🟠 | 0.9 RC  |
+| Sugestões da IA | ⚪ | 🟠 | 0.9 RC  |
 | Timeline | ⚪ | 🟢 | 1.0 |
 
 ---
 
 # MÓDULO 03 — MEMÓRIAS
 
-| Funcionalidade | Status | Prioridade | Versão |
-|----------------|--------|------------|---------|
-| Criar memória | 🟡 | 🔴 | Beta 0.2 |
-| Editar memória | ⚪ | 🔴 | Beta 0.2 |
-| Excluir memória | ⚪ | 🔴 | Beta 0.2 |
-| Favoritar | 🟡 | 🔴 | Beta 0.2 |
-| Arquivar | 🟡 | 🔴 | Beta 0.2 |
-| Restaurar | ⚪ | 🟠 | Beta 0.2 |
-| Pesquisa | 🟡 | 🔴 | Beta 0.2 |
-| Categorias | ⚪ | 🟠 | Beta 0.3 |
-| Tags | ⚪ | 🟠 | Beta 0.3 |
+| Funcionalidade | Status | Versão |
+|----------------|--------|--------|
+| Criar memória | ✅ | 0.9 RC |
+| Editar memória | ✅ | 0.9 RC |
+| Excluir memória | ✅ | 0.9 RC |
+| Favoritar | ✅ | 0.9 RC |
+| Arquivar | ✅ | 0.9 RC |
+| Restaurar | ✅ | 0.9 RC |
+| Pesquisa | ✅ | 0.9 RC |
+| Categorias | ✅ | 0.9 RC |
+| Tags | ✅ | 0.9 RC |
+| Visualização detalhada | ✅ | 0.9 RC |
+| Registro de última abertura | ✅ | 0.9 RC |
 
 ---
 
 # MÓDULO 04 — DOCUMENTOS
 
-| Funcionalidade | Status | Prioridade | Versão |
-|----------------|--------|------------|---------|
-| Upload PDF | ⚪ | 🟠 | Beta 0.4 |
-| Upload DOCX | ⚪ | 🟢 | Beta 0.4 |
-| Upload XLSX | ⚪ | 🟢 | Beta 0.4 |
-| Upload Imagens | ⚪ | 🟠 | Beta 0.4 |
-| Upload Áudio | ⚪ | 🟢 | Beta 0.5 |
-| Upload Vídeo | ⚪ | 🟢 | 1.0 |
+| Funcionalidade | Status | Versão |
+|----------------|--------|--------|
+| Upload PDF | ✅ | 0.9 RC |
+| Upload DOCX | ✅ | 0.9 RC |
+| Upload XLSX | ✅ | 0.9 RC |
+| Upload Imagens | ✅ | 0.9 RC |
+| Upload Áudio | ✅ | 0.9 RC |
+| Upload Vídeo | ✅ | 0.9 RC |
+| Arrastar e soltar | ✅ | 0.9 RC |
+| Seleção múltipla | ✅ | 0.9 RC |
+| Preview de imagens | ✅ | 0.9 RC |
+| Abrir e baixar anexos | ✅ | 0.9 RC |
+| OCR | 🔵 | 1.0 |
 
 ---
 
 # MÓDULO 05 — IA
 
-| Funcionalidade | Status | Prioridade | Versão |
-|----------------|--------|------------|---------|
-| Chat IA | ⚪ | 🔴 | Beta 0.5 |
-| Resumo de Memórias | ⚪ | 🟠 | Beta 0.5 |
-| Gerar E-mail | ⚪ | 🟠 | Beta 0.5 |
-| Perguntas sobre Memórias | ⚪ | 🔴 | Beta 0.5 |
-| OCR | ⚪ | 🟠 | 1.0 |
-| Transcrição de Áudio | ⚪ | 🟢 | 1.0 |
-| Resumo de Vídeo | ⚪ | 🟢 | 1.0 |
+| Funcionalidade | Status | Versão |
+|----------------|--------|--------|
+| Interface do Chat IA | ✅ | 0.9 RC |
+| Integração com OpenAI | 🟡 | 0.9 RC |
+| Busca nas memórias | 🟡 | 0.9 RC |
+| Perguntas sobre memórias | 🟡 | 1.0 |
+| Resumo de memórias | 🔵 | 1.0 |
+| OCR | 🔵 | 1.0 |
+| Transcrição de áudio | 🔵 | 1.0 |
+| Reuniões inteligentes | 🔵 | 1.1 |
 
 ---
 
@@ -140,13 +147,13 @@ Beta 0.2
 
 | Funcionalidade | Status | Prioridade | Versão |
 |----------------|--------|------------|---------|
-| Perfil | ✅ | 🔴 | Beta 0.2 |
-| Segurança | 🟡 | 🔴 | Beta 0.2 |
-| Alterar Senha | ⚪ | 🔴 | Beta 0.2 |
-| Tema Escuro | ✅ | 🔴 | Beta 0.2 |
-| Tema Claro | ⚪ | 🟠 | Beta 0.3 |
-| Exportar Dados | 🟡 | 🟠 | Beta 0.3 |
-| Excluir Conta | 🟡 | 🔴 | Beta 0.3 |
+| Perfil | ✅ | 🔴 | 0.9 RC  |
+| Segurança | 🟡 | 🔴 | 0.9 RC  |
+| Alterar Senha | ⚪ | 🔴 | 0.9 RC  |
+| Tema Escuro | ✅ | 🔴 | 0.9 RC  |
+| Tema Claro | ⚪ | 🟠 | 0.9 RC  |
+| Exportar Dados | 🟡 | 🟠 | 0.9 RC  |
+| Excluir Conta | 🟡 | 🔴 | 0.9 RC  |
 
 ---
 
@@ -154,8 +161,8 @@ Beta 0.2
 
 | Funcionalidade | Status | Prioridade | Versão |
 |----------------|--------|------------|---------|
-| Layout Responsivo | 🟡 | 🔴 | Beta 0.2 |
-| PWA | ⚪ | 🟠 | Beta 0.5 |
+| Layout Responsivo | 🟡 | 🔴 | 0.9 RC  |
+| PWA | ⚪ | 🟠 | 0.9 RC  |
 | Aplicativo Android | ⚪ | 🟢 | 1.0 |
 | Aplicativo iOS | ⚪ | 🟢 | 1.0 |
 
@@ -174,28 +181,29 @@ Beta 0.2
 
 # 🚧 Sprint Atual
 
-Sprint 01
+## Sprint 04 — Memora AI
 
-Objetivo:
+### Objetivo
 
-Finalizar completamente o módulo Memórias.
+Permitir que o usuário converse com suas memórias usando linguagem natural.
 
-Checklist
+### Checklist
 
-- [ ] CRUD completo
-- [ ] Editar
-- [ ] Excluir
-- [ ] Favoritar
-- [ ] Arquivar
-- [ ] Restaurar
-- [ ] Pesquisa
-- [ ] Categorias
-- [ ] Tags
-- [ ] Dashboard conectado
+- [x] Interface do chat
+- [x] Campo de mensagens
+- [x] Sugestões de perguntas
+- [x] Indicador de processamento
+- [x] Serviço de comunicação com a API
+- [x] Rota segura no servidor
+- [ ] Motor de busca de memórias
+- [ ] Construção automática de contexto
+- [ ] Respostas usando memórias reais
+- [ ] Referências às memórias consultadas
+- [ ] Histórico persistente de conversas
 
-Status
+### Status
 
-Em andamento
+Em desenvolvimento
 
 # IDEIAS
 

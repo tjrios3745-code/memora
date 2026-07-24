@@ -1,15 +1,5 @@
 import "./globals.css";
-
-import type { Metadata } from "next";
-
-import { ThemeProvider } from "@/contexts/ThemeContext";
-import { NewMemoryProvider } from "@/contexts/NewMemoryContext";
-
-export const metadata: Metadata = {
-  title: "Memora",
-  description:
-    "Sua segunda memória com Inteligência Artificial",
-};
+import AppProviders from "@/providers/AppProviders";
 
 export default function RootLayout({
   children,
@@ -17,17 +7,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="pt-BR"
-      suppressHydrationWarning
-      data-scroll-behavior="smooth"
-    >
-      <body className="antialiased transition-colors duration-300">
-        <ThemeProvider>
-          <NewMemoryProvider>
-            {children}
-          </NewMemoryProvider>
-        </ThemeProvider>
+    <html lang="pt-BR">
+      <body>
+        <AppProviders>
+          {children}
+        </AppProviders>
       </body>
     </html>
   );

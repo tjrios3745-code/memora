@@ -3,7 +3,7 @@
  * MEMORA AI
  * Serviço de autenticação
  * Arquivo: src/services/authService.ts
- * Versão: Beta 0.2
+ * Versão: 0.9 RC
  * ============================================================
  */
 

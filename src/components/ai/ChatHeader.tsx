@@ -24,7 +24,7 @@ export default function ChatHeader({
 
             <span className="inline-flex items-center gap-1 rounded-full border border-blue-500/20 bg-blue-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-blue-300">
               <Sparkles size={11} />
-              Beta
+              Preview
             </span>
           </div>
 

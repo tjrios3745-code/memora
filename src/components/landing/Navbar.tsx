@@ -96,7 +96,7 @@ export default function Navbar({
               </span>
 
               <span className="rounded-full border border-blue-500/25 bg-blue-500/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.18em] text-blue-300">
-                Beta
+                2026 Edition
               </span>
             </div>
 

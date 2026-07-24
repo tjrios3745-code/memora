@@ -2,117 +2,88 @@
 
 import { useState } from "react";
 
-import ChatHeader from "@/components/ai/ChatHeader";
-import ChatInput from "@/components/ai/ChatInput";
-import MessageList from "@/components/ai/MessageList";
-import SuggestionCard from "@/components/ai/SuggestionCard";
+import ChatWindow from "@/components/ai/ChatWindow";
+
+import { searchMemories } from "@/services/searchService";
+import { buildContextFromMemories } from "@/services/contextBuilder";
+import { askMemoraAI } from "@/services/aiService";
 
 import { useAuth } from "@/hooks/useAuth";
-import { askMemora } from "@/services/aiService";
 
 import type { ChatMessage } from "@/types/chat";
-
-const suggestions = [
-  {
-    title: "O que você sabe sobre mim?",
-    description:
-      "Veja um resumo baseado nas suas memórias.",
-  },
-  {
-    title: "Quais são meus projetos?",
-    description:
-      "Consulte projetos armazenados no Memora.",
-  },
-  {
-    title: "Quais compromissos estão registrados?",
-    description:
-      "Procure reuniões, tarefas e datas importantes.",
-  },
-  {
-    title: "Resuma minhas memórias mais recentes.",
-    description:
-      "Receba um resumo dos registros atuais.",
-  },
-];
-
-const AI_DEVELOPMENT_MODE = true;
-
-const DEVELOPMENT_MESSAGE =
-  "A IA está temporariamente em modo de desenvolvimento. Em breve você poderá conversar com todas as suas memórias usando inteligência artificial.";
 
 export default function Chat() {
   const { user } = useAuth();
 
-  const [messages, setMessages] = useState<
-    ChatMessage[]
-  >([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const [loading, setLoading] =
-    useState(false);
+  async function sendMessage(customQuestion?: string) {
+    const question = customQuestion?.trim() || input.trim();
 
-  const userName =
-    user?.user_metadata?.name ||
-    user?.email?.split("@")[0] ||
-    "Usuário";
-
-  async function sendMessage(
-    content: string
-  ): Promise<void> {
-    const normalizedContent = content.trim();
-
-    if (!normalizedContent || loading) {
-      return;
-    }
+    if (!question || loading) return;
 
     const userMessage: ChatMessage = {
-      id: crypto.randomUUID(),
+      id: createMessageId(),
       role: "user",
-      content: normalizedContent,
+      content: question,
       createdAt: new Date().toISOString(),
+      status: "completed",
     };
 
-    setMessages((current) => [
-      ...current,
-      userMessage,
-    ]);
-
+    setMessages((prev) => [...prev, userMessage]);
+    setInput("");
     setLoading(true);
 
     try {
-      const answer = AI_DEVELOPMENT_MODE
-        ? DEVELOPMENT_MESSAGE
-        : await askMemora(normalizedContent);
+      if (!user) throw new Error("Usuário não autenticado");
+
+      // 🔍 Buscar memórias
+      const memories = await searchMemories(question, user.id);
+
+      // 🧠 Contexto das memórias + arquivos
+      const memoryContext = buildContextFromMemories(memories);
+
+      // 💬 Histórico (últimas 6 mensagens)
+      const historyContext = messages
+        .slice(-6)
+        .map((m) => `${m.role}: ${m.content}`)
+        .join("\n");
+
+      const fullContext = `
+HISTÓRICO:
+${historyContext}
+
+--------------------------------
+
+${memoryContext}
+`;
+
+      // 🤖 IA
+      const answer = await askMemoraAI(question, fullContext);
 
       const assistantMessage: ChatMessage = {
-        id: crypto.randomUUID(),
+        id: createMessageId(),
         role: "assistant",
         content: answer,
         createdAt: new Date().toISOString(),
+        status: "completed",
       };
 
-      setMessages((current) => [
-        ...current,
-        assistantMessage,
-      ]);
-    } catch (error) {
-      console.error(
-        "Erro ao consultar Memora AI:",
-        error
-      );
+      setMessages((prev) => [...prev, assistantMessage]);
+    } catch (error: any) {
+      console.error(error);
 
-      const errorMessage: ChatMessage = {
-        id: crypto.randomUUID(),
-        role: "assistant",
-        content:
-          error instanceof Error
-            ? error.message
-            : "Não foi possível consultar o Memora AI.",
-        createdAt: new Date().toISOString(),
-      };
-
-      setMessages((current) => [
-        ...current,
-        errorMessage,
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: createMessageId(),
+          role: "assistant",
+          content: error.message || "Erro na IA",
+          createdAt: new Date().toISOString(),
+          status: "error",
+        },
       ]);
     } finally {
       setLoading(false);
@@ -120,48 +91,17 @@ export default function Chat() {
   }
 
   return (
-    <div className="flex h-screen flex-col bg-slate-950">
-      <ChatHeader userName={userName} />
-
-      {messages.length === 0 ? (
-        <div className="flex flex-1 items-center justify-center overflow-y-auto">
-          <div className="w-full max-w-3xl px-6 py-10">
-            <h2 className="text-center text-3xl font-bold text-white">
-              O que você gostaria de lembrar hoje?
-            </h2>
-
-            <p className="mx-auto mt-3 max-w-xl text-center text-sm leading-6 text-slate-500">
-              O Memora AI responderá com base nas
-              informações armazenadas na sua conta.
-            </p>
-
-            <div className="mt-10 grid gap-4 sm:grid-cols-2">
-              {suggestions.map((item) => (
-                <SuggestionCard
-                  key={item.title}
-                  title={item.title}
-                  description={item.description}
-                  onClick={() =>
-                    void sendMessage(item.title)
-                  }
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      ) : (
-        <MessageList
-          messages={messages}
-          loading={loading}
-        />
-      )}
-
-      <ChatInput
-        loading={loading}
-        onSend={(message) =>
-          void sendMessage(message)
-        }
-      />
-    </div>
+    <ChatWindow
+      messages={messages}
+      input={input}
+      loading={loading}
+      onInputChange={setInput}
+      onSend={() => void sendMessage()}
+      onSuggestionClick={(q) => void sendMessage(q)}
+    />
   );
+}
+
+function createMessageId() {
+  return crypto.randomUUID();
 }

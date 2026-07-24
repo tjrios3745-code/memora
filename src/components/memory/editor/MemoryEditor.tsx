@@ -3,6 +3,7 @@
 import {
   type FormEvent,
   useEffect,
+  useMemo,
   useState,
 } from "react";
 
@@ -59,6 +60,19 @@ export default function MemoryEditor({
     setErrorMessage("");
   }, [initialData]);
 
+  const tags = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          tagsText
+            .split(",")
+            .map((tag) => tag.trim())
+            .filter(Boolean)
+        )
+      ),
+    [tagsText]
+  );
+
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>
   ): Promise<void> {
@@ -70,37 +84,52 @@ export default function MemoryEditor({
       setErrorMessage(
         "Informe um título para a memória."
       );
+
       return;
     }
 
-    const tags = tagsText
-      .split(",")
-      .map((tag) => tag.trim())
-      .filter(Boolean);
+    if (title.trim().length > 150) {
+      setErrorMessage(
+        "O título deve possuir no máximo 150 caracteres."
+      );
 
-    await onSubmit({
-      title: title.trim(),
-      summary: summary.trim(),
-      content: content.trim(),
-      category: category.trim() || null,
-      tags,
-      files,
-    });
+      return;
+    }
+
+    try {
+      await onSubmit({
+        title: title.trim(),
+        summary: summary.trim(),
+        content: content.trim(),
+        category: category.trim() || null,
+        tags,
+        files,
+      });
+    } catch (error) {
+      console.error(
+        "Erro ao enviar formulário:",
+        error
+      );
+
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível salvar a memória."
+      );
+    }
   }
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-5"
+      className="space-y-6"
     >
-      <div>
-        <label
-          htmlFor="editor-title"
-          className="mb-2 block text-sm font-medium text-zinc-300"
-        >
-          Título
-        </label>
-
+      <EditorField
+        id="editor-title"
+        label="Título"
+        description="Dê um nome fácil de identificar."
+        required
+      >
         <input
           id="editor-title"
           type="text"
@@ -110,19 +139,23 @@ export default function MemoryEditor({
           }
           disabled={loading}
           autoFocus
-          placeholder="Título da memória"
-          className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-white outline-none transition placeholder:text-zinc-600 focus:border-blue-500 disabled:opacity-60"
+          maxLength={150}
+          placeholder="Ex.: Contrato da internet"
+          className={inputClassName}
+          style={inputStyle}
         />
-      </div>
 
-      <div>
-        <label
-          htmlFor="editor-summary"
-          className="mb-2 block text-sm font-medium text-zinc-300"
-        >
-          Resumo
-        </label>
+        <CharacterCounter
+          current={title.length}
+          maximum={150}
+        />
+      </EditorField>
 
+      <EditorField
+        id="editor-summary"
+        label="Resumo"
+        description="Uma descrição curta para facilitar a identificação."
+      >
         <input
           id="editor-summary"
           type="text"
@@ -131,19 +164,23 @@ export default function MemoryEditor({
             setSummary(event.target.value)
           }
           disabled={loading}
-          placeholder="Uma descrição curta"
-          className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-white outline-none transition placeholder:text-zinc-600 focus:border-blue-500 disabled:opacity-60"
+          maxLength={300}
+          placeholder="Ex.: Contrato referente ao plano principal"
+          className={inputClassName}
+          style={inputStyle}
         />
-      </div>
 
-      <div>
-        <label
-          htmlFor="editor-content"
-          className="mb-2 block text-sm font-medium text-zinc-300"
-        >
-          Conteúdo
-        </label>
+        <CharacterCounter
+          current={summary.length}
+          maximum={300}
+        />
+      </EditorField>
 
+      <EditorField
+        id="editor-content"
+        label="Conteúdo"
+        description="Registre todos os detalhes importantes."
+      >
         <textarea
           id="editor-content"
           value={content}
@@ -152,20 +189,18 @@ export default function MemoryEditor({
           }
           disabled={loading}
           rows={8}
-          placeholder="Conteúdo completo da memória"
-          className="w-full resize-y rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-white outline-none transition placeholder:text-zinc-600 focus:border-blue-500 disabled:opacity-60"
+          placeholder="Escreva o conteúdo completo da memória..."
+          className={`${inputClassName} min-h-48 resize-y leading-7`}
+          style={inputStyle}
         />
-      </div>
+      </EditorField>
 
       <div className="grid gap-5 md:grid-cols-2">
-        <div>
-          <label
-            htmlFor="editor-category"
-            className="mb-2 block text-sm font-medium text-zinc-300"
-          >
-            Categoria
-          </label>
-
+        <EditorField
+          id="editor-category"
+          label="Categoria"
+          description="Agrupe memórias relacionadas."
+        >
           <input
             id="editor-category"
             type="text"
@@ -174,19 +209,18 @@ export default function MemoryEditor({
               setCategory(event.target.value)
             }
             disabled={loading}
+            maxLength={80}
             placeholder="Ex.: Trabalho"
-            className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-white outline-none transition placeholder:text-zinc-600 focus:border-blue-500 disabled:opacity-60"
+            className={inputClassName}
+            style={inputStyle}
           />
-        </div>
+        </EditorField>
 
-        <div>
-          <label
-            htmlFor="editor-tags"
-            className="mb-2 block text-sm font-medium text-zinc-300"
-          >
-            Tags
-          </label>
-
+        <EditorField
+          id="editor-tags"
+          label="Tags"
+          description="Separe as tags usando vírgulas."
+        >
           <input
             id="editor-tags"
             type="text"
@@ -195,39 +229,70 @@ export default function MemoryEditor({
               setTagsText(event.target.value)
             }
             disabled={loading}
-            placeholder="trabalho, projeto, importante"
-            className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-white outline-none transition placeholder:text-zinc-600 focus:border-blue-500 disabled:opacity-60"
+            placeholder="internet, contrato, importante"
+            className={inputClassName}
+            style={inputStyle}
           />
-        </div>
+        </EditorField>
       </div>
 
-      <div>
-        <div className="mb-3">
-          <p className="text-sm font-medium text-zinc-300">
+      {tags.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {tags.map((tag) => (
+            <span
+              key={tag}
+              className="rounded-full border px-3 py-1 text-xs font-medium"
+              style={{
+                backgroundColor:
+                  "var(--background-secondary)",
+                borderColor: "var(--border)",
+                color: "var(--foreground-muted)",
+              }}
+            >
+              #{tag}
+            </span>
+          ))}
+        </div>
+      )}
+
+      <section>
+        <div className="mb-4">
+          <p className="text-sm font-semibold">
             Anexos
           </p>
 
-          <p className="mt-1 text-xs leading-5 text-zinc-500">
-            Adicione documentos, imagens, áudios ou
-            vídeos relacionados a esta memória.
+          <p
+            className="mt-1 text-xs leading-5"
+            style={{
+              color:
+                "var(--foreground-muted)",
+            }}
+          >
+            Arraste ou selecione documentos,
+            imagens, áudios e vídeos relacionados.
           </p>
         </div>
 
         <FileUploader
           disabled={loading}
-          maxFiles={5}
-          maxFileSizeMb={20}
+          maxFiles={10}
+          maxFileSizeMb={25}
           onFilesChange={setFiles}
         />
-      </div>
+      </section>
 
       {errorMessage && (
-        <div className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+        <div className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-500">
           {errorMessage}
         </div>
       )}
 
-      <div className="flex flex-col-reverse gap-3 border-t border-zinc-800 pt-5 sm:flex-row sm:justify-end">
+      <div
+        className="flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:justify-end"
+        style={{
+          borderColor: "var(--border)",
+        }}
+      >
         <Button
           type="button"
           variant="outline"
@@ -249,3 +314,81 @@ export default function MemoryEditor({
     </form>
   );
 }
+
+type EditorFieldProps = {
+  id: string;
+  label: string;
+  description?: string;
+  required?: boolean;
+  children: React.ReactNode;
+};
+
+function EditorField({
+  id,
+  label,
+  description,
+  required = false,
+  children,
+}: EditorFieldProps) {
+  return (
+    <div>
+      <label
+        htmlFor={id}
+        className="mb-2 block text-sm font-semibold"
+      >
+        {label}
+
+        {required && (
+          <span className="ml-1 text-red-500">
+            *
+          </span>
+        )}
+      </label>
+
+      {description && (
+        <p
+          className="mb-3 text-xs leading-5"
+          style={{
+            color: "var(--foreground-muted)",
+          }}
+        >
+          {description}
+        </p>
+      )}
+
+      {children}
+    </div>
+  );
+}
+
+function CharacterCounter({
+  current,
+  maximum,
+}: {
+  current: number;
+  maximum: number;
+}) {
+  return (
+    <p
+      className="mt-2 text-right text-[11px]"
+      style={{
+        color:
+          current >= maximum
+            ? "#ef4444"
+            : "var(--foreground-muted)",
+      }}
+    >
+      {current}/{maximum}
+    </p>
+  );
+}
+
+const inputClassName =
+  "w-full rounded-xl border px-4 py-3 text-sm outline-none transition placeholder:opacity-60 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 disabled:cursor-not-allowed disabled:opacity-60";
+
+const inputStyle = {
+  backgroundColor:
+    "var(--background-secondary)",
+  borderColor: "var(--border)",
+  color: "var(--foreground)",
+};
