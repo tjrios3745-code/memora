@@ -1,10 +1,105 @@
-import AppLayout from "@/components/layout/AppLayout";
-import Chat from "@/components/ai/Chat";
+"use client";
 
-export default function AIPage() {
+import { useState } from "react";
+
+import ChatWindow from "@/components/ai/ChatWindow";
+
+import { searchMemories } from "@/services/searchService";
+import { askMemoraAI } from "@/services/aiService";
+
+import { useAuth } from "@/hooks/useAuth";
+
+import type { ChatMessage } from "@/types/chat";
+
+export default function Chat() {
+  const { user } = useAuth();
+
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function sendMessage(customQuestion?: string) {
+    const question = customQuestion?.trim() || input.trim();
+
+    if (!question || loading) return;
+
+    const userMessage: ChatMessage = {
+      id: crypto.randomUUID(),
+      role: "user",
+      content: question,
+      createdAt: new Date().toISOString(),
+      status: "completed",
+    };
+
+    setMessages((prev) => [...prev, userMessage]);
+    setInput("");
+    setLoading(true);
+
+    try {
+      if (!user) throw new Error("Usuário não autenticado");
+
+      // 🔍 Buscar memórias
+      const memories = await searchMemories(question, user.id);
+
+      // 🧠 Criar contexto manual (SEM função quebrada)
+      const memoryContext = memories
+        .map((m: any) => m.content)
+        .join("\n");
+
+      // 💬 Histórico
+      const historyContext = messages
+        .slice(-6)
+        .map((m) => `${m.role}: ${m.content}`)
+        .join("\n");
+
+      const fullContext = `
+HISTÓRICO:
+${historyContext}
+
+-------------------------
+
+MEMÓRIAS:
+${memoryContext}
+`;
+
+      // 🤖 IA
+      const answer = await askMemoraAI(question, fullContext);
+
+      const assistantMessage: ChatMessage = {
+        id: crypto.randomUUID(),
+        role: "assistant",
+        content: answer,
+        createdAt: new Date().toISOString(),
+        status: "completed",
+      };
+
+      setMessages((prev) => [...prev, assistantMessage]);
+    } catch (error: any) {
+      console.error(error);
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: crypto.randomUUID(),
+          role: "assistant",
+          content: error.message || "Erro na IA",
+          createdAt: new Date().toISOString(),
+          status: "error",
+        },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
-    <AppLayout title="Memora AI">
-      <Chat />
-    </AppLayout>
+    <ChatWindow
+      messages={messages}
+      input={input}
+      loading={loading}
+      onInputChange={setInput}
+      onSend={() => void sendMessage()}
+      onSuggestionClick={(q) => void sendMessage(q)}
+    />
   );
 }
