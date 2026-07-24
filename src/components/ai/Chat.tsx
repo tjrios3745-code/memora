@@ -5,7 +5,6 @@ import { useState } from "react";
 import ChatWindow from "@/components/ai/ChatWindow";
 
 import { searchMemories } from "@/services/searchService";
-import { buildContextFromMemories } from "@/services/contextBuilder";
 import { askMemoraAI } from "@/services/aiService";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -39,13 +38,15 @@ export default function Chat() {
     try {
       if (!user) throw new Error("Usuário não autenticado");
 
-      // 🔍 Buscar memórias
+      // 🔍 Buscar memórias do usuário
       const memories = await searchMemories(question, user.id);
 
-      // 🧠 Contexto das memórias + arquivos
-      const memoryContext = buildContextFromMemories(memories);
+      // 🧠 Montar contexto das memórias
+      const memoryContext = memories
+        ?.map((m: any) => m.content)
+        .join("\n") || "";
 
-      // 💬 Histórico (últimas 6 mensagens)
+      // 💬 Histórico das últimas mensagens
       const historyContext = messages
         .slice(-6)
         .map((m) => `${m.role}: ${m.content}`)
@@ -57,10 +58,11 @@ ${historyContext}
 
 --------------------------------
 
+MEMÓRIAS:
 ${memoryContext}
 `;
 
-      // 🤖 IA
+      // 🤖 Chamada da IA
       const answer = await askMemoraAI(question, fullContext);
 
       const assistantMessage: ChatMessage = {
