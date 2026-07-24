@@ -38,15 +38,15 @@ export default function Chat() {
     try {
       if (!user) throw new Error("Usuário não autenticado");
 
-      // 🔍 Buscar memórias
+      // 🔍 buscar memórias
       const memories = await searchMemories(question, user.id);
 
-      // 🧠 Criar contexto manual (SEM função quebrada)
+      // 🧠 montar contexto manual (SEM função inexistente)
       const memoryContext = memories
-        .map((m: any) => m.content)
+        .map((m: any) => `- ${m.content}`)
         .join("\n");
 
-      // 💬 Histórico
+      // 💬 histórico
       const historyContext = messages
         .slice(-6)
         .map((m) => `${m.role}: ${m.content}`)
@@ -56,7 +56,7 @@ export default function Chat() {
 HISTÓRICO:
 ${historyContext}
 
--------------------------
+----------------------------
 
 MEMÓRIAS:
 ${memoryContext}
